@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mentora — Knowledge Tracing Tutor</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Mentora <span class="sub">Socratic DSA Tutor</span></h1>
+  <p class="tagline">A Bayesian Knowledge Tracing model tracks what you actually know per concept, and never gives the answer outright — only hints.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="practice">Practice</button>
+  <button class="tab-btn" data-tab="accuracy">Tracer accuracy</button>
+  <button class="tab-btn" data-tab="how">How it works</button>
+</nav>
+
+<main>
+  <section id="tab-practice" class="tab-panel active">
+    <div class="grid2">
+      <div class="card">
+        <h2>Question</h2>
+        <div id="questionArea">
+          <p class="hint">Loading a question…</p>
+        </div>
+        <div class="answer-row">
+          <input type="text" id="answerInput" placeholder="Your answer..." />
+          <button id="btnSubmit">Submit</button>
+          <button id="btnHint" class="secondary">Hint</button>
+          <button id="btnReveal" class="secondary">Give up / reveal</button>
+        </div>
+        <div id="feedback"></div>
+        <div id="hintsShown"></div>
+      </div>
+      <div class="card">
+        <h2>Mastery heatmap</h2>
+        <div id="heatmap"></div>
+        <p class="hint">Darker green = higher estimated P(know). Concepts are grouped by whether their prerequisites are ready.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-accuracy" class="tab-panel">
+    <h2>Does the tracer actually track anything?</h2>
+    <p class="hint">Simulated students with a hidden true knowledge state, evolving with the same learning-rate assumption BKT uses (a calibration check, not a real-world robustness claim — see README).</p>
+    <div id="sweepOut">Loading…</div>
+  </section>
+
+  <section id="tab-how" class="tab-panel">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Bayesian Knowledge Tracing</strong> (Corbett &amp; Anderson, 1995): a 4-parameter HMM per skill (prior knowledge, learning rate, slip, guess). Every answer updates a Bayesian posterior, then applies the learning transition — implemented from scratch in <code>mentora/bkt.py</code>, hand-verified in <code>tests/test_bkt.py</code>.</li>
+      <li><strong>The concept graph is a DAG</strong> of DSA prerequisites (e.g. Binary Search Trees needs both Trees and Binary Search). A concept only becomes a candidate for practice once its prerequisites reach a mastery threshold.</li>
+      <li><strong>Next-question selection</strong> picks the least-mastered ready concept — not too easy, not blocked by missing prerequisites.</li>
+      <li><strong>Hints never reveal the answer.</strong> Each question has a 3-step hint ladder that narrows toward the idea; the actual answer is only shown via an explicit "give up / reveal" action, which does <em>not</em> count as a graded attempt and does not update mastery.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
